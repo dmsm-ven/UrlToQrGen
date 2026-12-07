@@ -1,14 +1,13 @@
-﻿
 using Microsoft.Win32;
 using QRCoder;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using Wpf.Ui.Controls;
 
 namespace UrlToQrGen;
 
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow
 {
     private BitmapSource? _qrBitmap;
 
@@ -23,7 +22,12 @@ public partial class MainWindow : Window
 
         if (string.IsNullOrWhiteSpace(url))
         {
-            MessageBox.Show("Enter a URL first.");
+            System.Windows.MessageBox.Show(
+                "Enter a URL first.",
+                "QR Code Generator",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            UrlTextBox.Focus();
             return;
         }
 
@@ -46,18 +50,19 @@ public partial class MainWindow : Window
 
         _qrBitmap = bitmap;
         QrImage.Source = _qrBitmap;
+        EmptyStateText.Visibility = Visibility.Collapsed;
     }
 
     private void QrImage_MouseRightButtonUp(
         object sender,
         System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (_qrBitmap == null)
+        if (_qrBitmap is null)
             return;
 
-        var menu = new ContextMenu();
+        var menu = new System.Windows.Controls.ContextMenu();
 
-        var saveItem = new MenuItem
+        var saveItem = new System.Windows.Controls.MenuItem
         {
             Header = "Сохранить в файл"
         };
@@ -74,7 +79,7 @@ public partial class MainWindow : Window
 
     private void SaveQr()
     {
-        if (_qrBitmap == null)
+        if (_qrBitmap is null)
             return;
 
         var dialog = new SaveFileDialog
